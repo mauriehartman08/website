@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lights Out | F1 Reaction Challenge</title>
+<style>
+    :root {
+        color-scheme: dark;
+        --accent: #ff8000;
+        --background: #101013;
+        --panel: #1b1b20;
+        --border: #35353d;
+        --muted: #b1b1bc;
+        --white: #f5f5f7;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: radial-gradient(ellipse at 50% 0%, #29292e 0%, #101013 55%);
+        color: var(--white);
+        font-family: Arial, Helvetica, sans-serif;
+        min-height: 100vh;
+    }
+
+    button, a {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+        font: inherit;
+        cursor: pointer;
+    }
+
+    button:focus-visible, a:focus-visible {
+        outline: 3px solid white;
+        outline-offset: 4px;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+        opacity: .55;
+    }
+
+    /* Navigation bar */
+
+    header {
+        border-bottom: 1px solid var(--border);
+        background: #0c0c0e;
+    }
+
+    .nav {
+        max-width: 1060px;
+        margin: auto;
+        padding: 18px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .brand {
+        font-size: 13px;
+        font-weight: 900;
+        letter-spacing: 2px;
+    }
+
+    .brand span {
+        color: #ff4248;
+    }
+
+    a {
+        color: var(--white);
+        text-decoration: none;
+    }
+
+    a:hover {
+        color: var(--accent);
+    }
+
+    .back {
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    /* Main layout */
+
+    main {
+        max-width: 1060px;
+        margin: auto;
+        padding: 34px 24px 30px;
+    }
+
+    .intro {
+        margin-bottom: 25px;
+    }
+
+    h1 {
+        font-size: clamp(44px, 8vw, 88px);
+        font-weight: 900;
+        font-style: italic;
+        letter-spacing: -.06em;
+        line-height: .95;
+        margin: 0 0 12px;
+    }
+
+    h1 span {
+        color: var(--accent);
+    }
+
+    .intro p, .instructions {
+        color: var(--muted);
+        line-height: 1.55;
+        margin: 0;
+    }
+
+    .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+    }
+
+    .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 22px;
+    }
+
+    h2 {
+        font-size: 15px;
+        letter-spacing: .075em;
+        text-transform: uppercase;
+        margin: 0 0 14px;
+    }
+
+    /* Driver selection */
+
+    .drivers {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .driver {
+        text-align: left;
+        color: var(--white);
+        background: #111115;
+        border: 1px solid var(--border);
+        border-bottom: 3px solid var(--color);
+        border-radius: 7px;
+        padding: 11px 10px;
+        min-width: 0;
+    }
+
+    .driver[aria-pressed="true"] {
+        border-color: var(--color);
+        background: #27272d;
+        box-shadow: inset 0 0 0 1px var(--color);
+    }
+
+    .driver:not(:disabled):hover {
+        background: #303038;
+    }
+
+    .driver strong {
+        display: block;
+        color: var(--color);
+        font-size: 26px;
+        font-style: italic;
+        margin-bottom: 4px;
+    }
+
+    .driver .name {
+        display: block;
+        font-weight: bold;
+        font-size: 13px;
+        line-height: 1.2;
+    }
+
+    .driver small {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 5px;
+    }
+
+    /* Round progress */
+
+    .race-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .race-heading h2 {
+        margin: 0;
+    }
+
+    #round {
+        font: bold 12px Arial, sans-serif;
+        color: var(--accent);
+        letter-spacing: .04em;
+    }
+
+    .progress {
+        display: flex;
+        gap: 5px;
+        margin: 12px 0 18px;
+    }
+
+    .segment {
+        height: 4px;
+        flex: 1;
+        border-radius: 10px;
+        background: #3a3a42;
+    }
+
+    .segment.complete {
+        background: var(--accent);
+    }
+
+    .segment.penalty {
+        background: #ff4248;
+    }
+
+    /* F1 starting lights */
+
+    .gantry {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+        padding: 18px 20px;
+        background: #0a0a0c;
+        border: 1px solid #33333a;
+        border-radius: 10px;
+        box-shadow: inset 0 2px 15px #000;
+    }
+
+    .tower {
+        background: #232329;
+        border: 1px solid #414148;
+        border-radius: 8px;
+        padding: 9px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .bulb {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(circle, #45161a, #240d10);
+        border: 1px solid #502227;
+        box-shadow: inset 0 2px 7px #000;
+    }
+
+    .tower.on .bulb {
+        background: radial-gradient(circle at 45% 40%, #ff777d, #ff2335 45%, #c40014 90%);
+        border-color: #ff5259;
+        box-shadow: 0 0 14px #ff193c99, inset 0 0 5px #ff8585;
+    }
+
+    /* Game messages and reaction button */
+
+    .status {
+        display: grid;
+        gap: 6px;
+        text-align: center;
+        min-height: 87px;
+        align-content: center;
+        padding: 12px 0;
+    }
+
+    #status-title {
+        font-size: 20px;
+        font-weight: 900;
+    }
+
+    #status-detail {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .action {
+        width: 100%;
+        min-height: 77px;
+        padding: 16px 10px;
+        background: var(--accent);
+        color: #111115;
+        border: 0;
+        border-radius: 8px;
+        font-size: clamp(17px, 3vw, 23px);
+        font-weight: 900;
+        font-style: italic;
+        touch-action: manipulation;
+        transition: background .15s;
+    }
+
+    .action[data-state="waiting"] {
+        background: #38383f;
+        color: #fff;
+        outline: 1px solid #505057;
+    }
+
+    .action[data-state="go"] {
+        background: #69ed9d;
+        color: #071b10;
+    }
+
+    .action:hover {
+        filter: brightness(1.12);
+    }
+
+    .keyboard {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 12px 0 0;
+        text-align: center;
+    }
+
+    kbd {
+        font-family: inherit;
+        font-size: 11px;
+        color: white;
+        background: #33333a;
+        border: 1px solid #4a4a54;
+        border-radius: 4px;
+        padding: 3px 7px;
+    }
+
+    /* Reaction statistics */
+
+    .side {
+        display: grid;
+        gap: 18px;
+    }
+
+    .stat-large {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 16px;
+        margin-bottom: 16px;
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        font-weight: bold;
+    }
+
+    .stat-value {
+        font-size: clamp(32px, 5vw, 48px);
+        font-weight: 900;
+        letter-spacing: -.05em;
+        font-variant-numeric: tabular-nums;
+        margin-top: 5px;
+        color: var(--accent);
+    }
+
+    .stat-value small {
+        font-size: .45em;
+        letter-spacing: 0;
+        color: var(--muted);
+        margin-left: 3px;
+    }
+
+    .stat-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .stat-grid .stat-value {
+        font-size: 25px;
+        color: white;
+    }
+
+    #record-label {
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    /* Session results */
+
+    #rounds {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    #rounds li {
+        display: grid;
+        grid-template-columns: 65px 1fr auto;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        min-height: 41px;
+        gap: 8px;
+        font-size: 13px;
+    }
+
+    #rounds li:last-child {
+        border-bottom: none;
+    }
+
+    .result-label {
+        color: var(--muted);
+    }
+
+    .result-time {
+        font-weight: bold;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .result-time.invalid {
+        color: #ff757a;
+    }
+
+    .result-time.valid {
+        color: var(--accent);
+    }
+
+    .reset {
+        margin-top: 15px;
+        color: var(--white);
+        background: none;
+        border: 1px solid #5c5c66;
+        border-radius: 6px;
+        padding: 10px 12px;
+        width: 100%;
+        font-size: 12px;
+    }
+
+    .reset:hover {
+        background: #303037;
+    }
+
+    .instructions {
+        font-size: 12px;
+        margin-top: 19px;
+    }
+
+    footer {
+        max-width: 1060px;
+        padding: 0 24px 24px;
+        margin: auto;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    /* Mobile layout */
+
+    @media (max-width: 740px) {
+        .layout {
+            grid-template-columns: 1fr;
+        }
+
+        .nav {
+            padding: 15px 16px;
+        }
+
+        main {
+            padding: 25px 16px;
+        }
+
+        .panel {
+            padding: 16px;
+        }
+
+        .gantry {
+            gap: 7px;
+            padding: 12px;
+        }
+
+        .tower {
+            padding: 6px;
+            gap: 5px;
+        }
+
+        .driver {
+            padding: 9px 7px;
+        }
+
+        .driver .name {
+            font-size: 12px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            transition: none !important;
+        }
+    }
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <nav class="nav" aria-label="Main navigation">
+        <a class="brand" href="F1.html">
+            <span>F1 Page</span>
+        </a>
+        <a href="index.html">Home</a>
+
+    </nav>
+</header>
+
+<main>
+
+    <div class="intro">
+        <h1>LIGHTS <span>OUT.</span></h1>
+        <p>Test your race-start reaction time. Five rounds. No false starts.</p>
+    </div>
+
+    <div class="layout">
+
+        <section class="panel" aria-label="Reaction challenge">
+
+            <h2>Choose your driver</h2>
+
+            <div class="drivers" role="group" aria-label="Driver selection">
+
+                <button class="driver" type="button"
+                    data-driver="norris"
+                    style="--color:#ff8000"
+                    aria-pressed="true">
+
+                    <strong>04</strong>
+                    <span class="name">Lando Norris</span>
+                    <small>McLaren</small>
+                </button>
+
+                <button class="driver" type="button"
+                    data-driver="antonelli"
+                    style="--color:#00d2be"
+                    aria-pressed="false">
+
+                    <strong>12</strong>
+                    <span class="name">Kimi Antonelli</span>
+                    <small>Mercedes</small>
+                </button>
+
+                <button class="driver" type="button"
+                    data-driver="leclerc"
+                    style="--color:#ff4653"
+                    aria-pressed="false">
+
+                    <strong>16</strong>
+                    <span class="name">Charles Leclerc</span>
+                    <small>Ferrari</small>
+                </button>
+
+            </div>
+
+            <div class="race-heading">
+                <h2>Starting grid</h2>
+                <span id="round">ROUND 1 / 5</span>
+            </div>
+
+            <div class="progress" id="progress" aria-hidden="true"></div>
+
+            <!-- Five starting light columns -->
+
+            <div class="gantry" aria-hidden="true">
+
+                <div class="tower">
+                    <div class="bulb"></div>
+                    <div class="bulb"></div>
+                </div>
+
+                <div class="tower">
+                    <div class="bulb"></div>
+                    <div class="bulb"></div>
+                </div>
+
+                <div class="tower">
+                    <div class="bulb"></div>
+                    <div class="bulb"></div>
+                </div>
+
+                <div class="tower">
+                    <div class="bulb"></div>
+                    <div class="bulb"></div>
+                </div>
+
+                <div class="tower">
+                    <div class="bulb"></div>
+                    <div class="bulb"></div>
+                </div>
+
+            </div>
+
+            <div class="status" role="status" aria-live="polite">
+                <div id="status-title">Ready to race?</div>
+                <div id="status-detail">
+                    Wait until all five red lights go out, then react.
+                </div>
+            </div>
+
+            <button type="button" id="action"
+                class="action" data-state="idle">
+                START ROUND
+            </button>
+
+            <p class="keyboard">
+                Click the button or press <kbd>SPACE</kbd>
+            </p>
+
+            <p class="instructions">
+                The lights switch off at a random moment.
+                React early and you receive a jump-start penalty.
+                Your average includes valid rounds only.
+                Driver selection is locked during a session;
+                reset to change drivers.
+            </p>
+
+        </section>
+
+        <!-- Reaction statistics -->
+
+        <aside class="side" aria-label="Your race results">
+
+            <section class="panel">
+
+                <h2>Reaction telemetry</h2>
+
+                <div class="stat-large">
+                    <div class="stat-label">Last reaction</div>
+                    <div class="stat-value" id="last">—</div>
+                </div>
+
+                <div class="stat-grid">
+
+                    <div>
+                        <div class="stat-label">Session average</div>
+                        <div class="stat-value" id="average">—</div>
+                    </div>
+
+                    <div>
+                        <div class="stat-label">Session best</div>
+                        <div class="stat-value" id="session-best">—</div>
+                    </div>
+
+                    <div>
+                        <div class="stat-label">Personal best</div>
+                        <div class="stat-value" id="record">—</div>
+                    </div>
+
+                    <div>
+                        <div class="stat-label">Jump starts</div>
+                        <div class="stat-value" id="penalties">0</div>
+                    </div>
+
+                </div>
+
+                <div id="record-label">
+                    Lando Norris · saved on this browser
+                </div>
+
+            </section>
+
+            <section class="panel">
+
+                <h2>Session results</h2>
+
+                <ol id="rounds" aria-label="Five round results"></ol>
+
+                <button id="reset" class="reset" type="button">
+                    Reset session
+                </button>
+
+            </section>
+
+        </aside>
+
+    </div>
+
+</main>
+
+<footer>
+    Fan-made reaction challenge · Reaction times are approximate
+    and depend on your device and browser.
+</footer>
+
+<script>
+
+    // Driver names and team colors
+
+    const drivers = {
+        norris: {
+            name: "Lando Norris",
+            color: "#ff8000"
+        },
+        antonelli: {
+            name: "Kimi Antonelli",
+            color: "#00d2be"
+        },
+        leclerc: {
+            name: "Charles Leclerc",
+            color: "#ff4653"
+        }
+    };
+
+    const TOTAL_ROUNDS = 5;
+    const STORAGE_KEY = "lights-out-records-v1";
+
+    const $ = (id) => document.getElementById(id);
+
+    const towers = [...document.querySelectorAll(".tower")];
+    const driverButtons = [...document.querySelectorAll(".driver")];
+    const action = $("action");
+
+    let driver = "norris";
+    let state = "idle";
+    let results = [];
+    let timer = null;
+    let startTime = 0;
+    let generation = 0;
+    let storageAvailable = true;
+    let records = {};
+
+    // Load previously saved personal records
+
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "{}"
+        );
+
+        for (const key of Object.keys(drivers)) {
+            if (Number.isFinite(saved?.[key]) && saved[key] >= 0) {
+                records[key] = saved[key];
+            }
+        }
+    } catch {
+        storageAvailable = false;
+    }
+
+    // Turn off all starting lights
+
+    function clearLights() {
+        towers.forEach(tower => tower.classList.remove("on"));
+    }
+
+    // Cancel any existing timer
+
+    function cancelTimer() {
+        clearTimeout(timer);
+        timer = null;
+        generation++;
+    }
+
+    // Update game messages
+
+    function message(title, detail) {
+        $("status-title").textContent = title;
+        $("status-detail").textContent = detail;
+    }
+
+    function setAction(label) {
+        action.textContent = label;
+        action.dataset.state = state;
+    }
+
+    // Display reaction times in milliseconds
+
+    function displayTime(id, time) {
+        const el = $(id);
+
+        el.textContent = time == null ? "—" : time;
+
+        if (time != null) {
+            const unit = document.createElement("small");
+            unit.textContent = "ms";
+            el.append(unit);
+        }
+    }
+
+    // Save a new personal best
+
+    function updateRecord(ms) {
+        if (records[driver] !== undefined && records[driver] <= ms) {
+            return false;
+        }
+
+        records[driver] = ms;
+
+        try {
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(records)
+            );
+        } catch {
+            storageAvailable = false;
+        }
+
+        return true;
+    }
+
+    // Update the scoreboard and session history
+
+    function render() {
+
+        const valid = results.filter(result => result !== null);
+        const last = results[results.length - 1];
+
+        displayTime("last", last);
+
+        if (last === null) {
+            $("last").textContent = "FALSE START";
+        }
+
+        displayTime(
+            "average",
+            valid.length
+                ? Math.round(
+                    valid.reduce((sum, time) => sum + time, 0)
+                    / valid.length
+                )
+                : null
+        );
+
+        displayTime(
+            "session-best",
+            valid.length ? Math.min(...valid) : null
+        );
+
+        displayTime("record", records[driver]);
+
+        $("penalties").textContent = results.length - valid.length;
+
+        $("round").textContent =
+            state === "complete"
+                ? "SESSION COMPLETE"
+                : "ROUND " + (results.length + 1) + " / " + TOTAL_ROUNDS;
+
+        $("record-label").textContent =
+            drivers[driver].name +
+            (storageAvailable
+                ? " · saved on this browser"
+                : " · saved for this visit only");
+
+        $("progress").replaceChildren();
+        $("rounds").replaceChildren();
+
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+
+            const done = i < results.length;
+            const result = results[i];
+
+            const segment = document.createElement("div");
+
+            segment.className = "segment" +
+                (done
+                    ? (result === null ? " penalty" : " complete")
+                    : "");
+
+            $("progress").append(segment);
+
+            const row = document.createElement("li");
+
+            const number = document.createElement("span");
+            number.textContent = "Round " + (i + 1);
+
+            const label = document.createElement("span");
+            label.className = "result-label";
+
+            label.textContent = done
+                ? (result === null ? "Jump start" : "Valid")
+                : "Pending";
+
+            const time = document.createElement("span");
+
+            time.className = "result-time" +
+                (done
+                    ? (result === null ? " invalid" : " valid")
+                    : "");
+
+            time.textContent = done
+                ? (result === null ? "Penalty" : result + " ms")
+                : "—";
+
+            row.append(number, label, time);
+
+            $("rounds").append(row);
+        }
+
+        // Prevent changing drivers during a session
+
+        const locked =
+            state === "waiting" ||
+            state === "go" ||
+            (state !== "complete" && results.length > 0);
+
+        driverButtons.forEach(button => {
+
+            button.disabled = locked;
+
+            button.setAttribute(
+                "aria-pressed",
+                String(button.dataset.driver === driver)
+            );
+        });
+    }
+
+    // Reset the five-round session
+
+    function resetSession() {
+
+        cancelTimer();
+        clearLights();
+
+        results = [];
+        state = "idle";
+
+        message(
+            "Ready to race?",
+            "Wait until all five red lights go out, then react."
+        );
+
+        setAction("START ROUND");
+        render();
+    }
+
+    // Begin the starting light sequence
+
+    function startRound() {
+
+        cancelTimer();
+        clearLights();
+
+        state = "waiting";
+
+        setAction("WAIT FOR LIGHTS OUT");
+
+        message(
+            "Hold your nerve...",
+            "Do not react until every red light goes out."
+        );
+
+        render();
+
+        const currentGeneration = generation;
+
+        let lit = 0;
+
+        function nextLight() {
+
+            if (
+                state !== "waiting" ||
+                currentGeneration !== generation
+            ) {
+                return;
+            }
+
+            if (lit < towers.length) {
+
+                towers[lit++].classList.add("on");
+
+                // Lights appear every 650 milliseconds.
+                // After the fifth light, the delay is randomized.
+
+                timer = setTimeout(
+                    nextLight,
+                    lit === towers.length
+                        ? 900 + Math.random() * 2200
+                        : 650
+                );
+
+            } else {
+
+                clearLights();
+
+                state = "go";
+
+                message("LIGHTS OUT!", "React now!");
+
+                setAction("GO!");
+
+                startTime = performance.now();
+            }
+        }
+
+        nextLight();
+    }
+
+    // Finish a round and calculate results
+
+    function finishRound(ms) {
+
+        cancelTimer();
+        clearLights();
+
+        results.push(ms);
+
+        const newRecord = ms !== null && updateRecord(ms);
+
+        state = results.length === TOTAL_ROUNDS
+            ? "complete"
+            : "idle";
+
+        const title = ms === null
+            ? "Jump start!"
+            : ms + " ms";
+
+        let detail = ms === null
+            ? "Too early — this round is invalid."
+            : newRecord
+            ? "New personal best!"
+            : ms < 200
+            ? "Lightning-fast launch!"
+            : ms < 300
+            ? "Great reaction!"
+            : ms < 450
+            ? "Solid start. Keep pushing."
+            : "Try to react a little faster next round.";
+
+        if (state === "complete") {
+            detail += " Five-round session complete.";
+        }
+
+        message(title, detail);
+
+        setAction(
+            state === "complete"
+                ? "NEW SESSION"
+                : "NEXT ROUND"
+        );
+
+        render();
+    }
+
+    // Handle clicking the reaction button
+
+    function act() {
+
+        if (state === "waiting") {
+
+            // Clicking before lights out is a false start
+
+            finishRound(null);
+
+        } else if (state === "go") {
+
+            // Calculate the reaction time
+
+            finishRound(
+                Math.max(
+                    0,
+                    Math.round(performance.now() - startTime)
+                )
+            );
+
+        } else if (state === "complete") {
+
+            resetSession();
+            startRound();
+
+        } else {
+
+            startRound();
+        }
+    }
+
+    // Change driver and team colors
+
+    driverButtons.forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            if (button.disabled) {
+                return;
+            }
+
+            if (state === "complete") {
+                resetSession();
+            }
+
+            driver = button.dataset.driver;
+
+            document.documentElement.style.setProperty(
+                "--accent",
+                drivers[driver].color
+            );
+
+            render();
+
+            action.focus({preventScroll: true});
+        });
+    });
+
+    // Mouse and touchscreen controls
+
+    action.addEventListener("click", act);
+
+    $("reset").addEventListener("click", () => {
+        resetSession();
+        action.focus({preventScroll: true});
+    });
+
+    // Spacebar controls
+
+    document.addEventListener("keydown", event => {
+
+        if (
+            event.code !== "Space" ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey
+        ) {
+            return;
+        }
+
+        if (
+            event.target !== action &&
+            event.target.closest?.("button, a, input, textarea, select")
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (!event.repeat) {
+            act();
+        }
+    });
+
+    // Cancel an unfinished round if the player leaves the tab
+
+    document.addEventListener("visibilitychange", () => {
+
+        if (
+            document.hidden &&
+            (state === "waiting" || state === "go")
+        ) {
+
+            cancelTimer();
+            clearLights();
+
+            state = "idle";
+
+            message(
+                "Round interrupted",
+                "Return to the page and try this round again."
+            );
+
+            setAction("RETRY ROUND");
+
+            render();
+        }
+    });
+
+    // Initialize the game
+
+    render();
+
+</script>
+
+</body>
+</html>
